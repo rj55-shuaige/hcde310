@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snow Compare</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7f9;
+            color: #253746;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 24px;
+        }
+
+        header {
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+            color: #18354a;
+        }
+
+        h2 {
+            margin-top: 32px;
+            color: #18354a;
+        }
+
+        h3 {
+            color: #244e68;
+        }
+
+        .subtitle {
+            color: #617482;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5df;
+            border-radius: 8px;
+            background: white;
+            font-size: 16px;
+        }
+
+        button,
+        .button-link {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            background: #244e68;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        button:hover,
+        .button-link:hover {
+            background: #17394f;
+        }
+
+        .save-button {
+            background: #2d755b;
+        }
+
+        .save-button:hover {
+            background: #205b44;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 8px;
+            background: #edf4f8;
+            color: #244e68;
+            margin-bottom: 20px;
+        }
+
+        .saved-message {
+            padding: 14px;
+            border-radius: 8px;
+            background: #edf7f1;
+            color: #286448;
+            margin: 16px 0;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .resort-card {
+            border: 1px solid #e0e7ed;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .resort-card h3 {
+            margin-top: 0;
+        }
+
+        .section-label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #617482;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #edf1f4;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-name {
+            color: #617482;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .saved-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #e5ebef;
+        }
+
+        .saved-item:last-child {
+            border-bottom: none;
+        }
+
+        .saved-item p {
+            margin: 6px 0;
+        }
+
+        .muted {
+            color: #71818c;
+            font-size: 14px;
+        }
+
+        .inline-form {
+            display: inline;
+        }
+
+        .actions {
+            margin-top: 20px;
+        }
+
+        .actions form {
+            display: inline-block;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                margin: 16px auto;
+                padding: 16px;
+            }
+
+            .selectors,
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>Snow Compare</h1>
+        <p class="subtitle">
+            Compare forecast weather and observed snowpack
+            across Washington ski resorts.
+        </p>
+    </header>
+
+    {% if message %}
+        <div class="message">
+            {{ message }}
+        </div>
+    {% endif %}
+
+
+    <!-- Compare Form -->
+    <section class="card">
+        <h2>Compare Resorts</h2>
+
+        <form action="/compare" method="POST">
+            <div class="selectors">
+
+                <div>
+                    <label for="resort_a">Resort A</label>
+                    <select id="resort_a" name="resort_a" required>
+
+                        {% for resort_id, resort in resorts.items() %}
+                            <option value="{{ resort_id }}"
+                                {% if resort_id == resort_a_id %}
+                                    selected
+                                {% endif %}>
+                                {{ resort.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label for="resort_b">Resort B</label>
+                    <select id="resort_b" name="resort_b" required>
+
+                        {% for resort_id, resort in resorts.items() %}
+                            <option value="{{ resort_id }}"
+                                {% if resort_id == resort_b_id %}
+                                    selected
+                                {% endif %}>
+                                {{ resort.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit">Compare</button>
+        </form>
+    </section>
+
+
+    <!-- Comparison Results -->
+    {% if data_a is defined and data_b is defined
+          and data_a and data_b %}
+
+        <section class="card">
+            <h2>Comparison Results</h2>
+
+            <div class="comparison-grid">
+
+                <!-- Resort A -->
+                <div class="resort-card">
+                    <h3>{{ selected_a }}</h3>
+
+                    <div class="section-label">
+                        Forecast (Next 24 Hours)
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Forecast Snowfall
+                        </span>
+                        <span class="metric-value">
+                            {{ data_a.snowfall_cm }}
+                            cm
+                        </span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Forecast Snow Depth
+                        </span>
+                        <span class="metric-value">
+                            {% if data_a.snow_depth_cm is not none %}
+                                {{ data_a.snow_depth_cm }} cm
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Average Temperature
+                        </span>
+                        <span class="metric-value">
+                            {% if data_a.temperature_avg is not none %}
+                                {{ data_a.temperature_avg }} °C
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Maximum Wind
+                        </span>
+                        <span class="metric-value">
+                            {% if data_a.wind_max is not none %}
+                                {{ data_a.wind_max }} km/h
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="section-label">
+                        Observed Snowpack
+                    </div>
+
+                    <p class="muted">
+                        Station: {{ snotel_a.station_name }}
+                    </p>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Snow Depth
+                        </span>
+                        <span class="metric-value">
+                            {% if snotel_a.snow_depth_cm is not none %}
+                                {{ snotel_a.snow_depth_cm }} cm
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <p class="muted">
+                        Observation:
+                        {{ snotel_a.snow_depth_date or "N/A" }}
+                    </p>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Snow Water Equivalent (SWE)
+                        </span>
+                        <span class="metric-value">
+                            {% if snotel_a.swe_mm is not none %}
+                                {{ snotel_a.swe_mm }} mm
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <p class="muted">
+                        Observation:
+                        {{ snotel_a.swe_date or "N/A" }}
+                    </p>
+                </div>
+
+
+                <!-- Resort B -->
+                <div class="resort-card">
+                    <h3>{{ selected_b }}</h3>
+
+                    <div class="section-label">
+                        Forecast (Next 24 Hours)
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Forecast Snowfall
+                        </span>
+                        <span class="metric-value">
+                            {{ data_b.snowfall_cm }}
+                            cm
+                        </span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Forecast Snow Depth
+                        </span>
+                        <span class="metric-value">
+                            {% if data_b.snow_depth_cm is not none %}
+                                {{ data_b.snow_depth_cm }} cm
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Average Temperature
+                        </span>
+                        <span class="metric-value">
+                            {% if data_b.temperature_avg is not none %}
+                                {{ data_b.temperature_avg }} °C
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Maximum Wind
+                        </span>
+                        <span class="metric-value">
+                            {% if data_b.wind_max is not none %}
+                                {{ data_b.wind_max }} km/h
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="section-label">
+                        Observed Snowpack
+                    </div>
+
+                    <p class="muted">
+                        Station: {{ snotel_b.station_name }}
+                    </p>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Snow Depth
+                        </span>
+                        <span class="metric-value">
+                            {% if snotel_b.snow_depth_cm is not none %}
+                                {{ snotel_b.snow_depth_cm }} cm
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <p class="muted">
+                        Observation:
+                        {{ snotel_b.snow_depth_date or "N/A" }}
+                    </p>
+
+                    <div class="metric">
+                        <span class="metric-name">
+                            Snow Water Equivalent (SWE)
+                        </span>
+                        <span class="metric-value">
+                            {% if snotel_b.swe_mm is not none %}
+                                {{ snotel_b.swe_mm }} mm
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <p class="muted">
+                        Observation:
+                        {{ snotel_b.swe_date or "N/A" }}
+                    </p>
+                </div>
+
+            </div>
+
+
+            <!-- Save and Back Actions -->
+            <div class="actions">
+
+                {% if is_saved %}
+                    <div class="saved-message">
+                        This comparison is already saved.
+                    </div>
+                {% else %}
+                    <form action="/save" method="POST">
+                        <input type="hidden"
+                               name="resort_a"
+                               value="{{ resort_a_id }}">
+
+                        <input type="hidden"
+                               name="resort_b"
+                               value="{{ resort_b_id }}">
+
+                        <button type="submit"
+                                class="save-button">
+                            Save Comparison
+                        </button>
+                    </form>
+                {% endif %}
+
+                <a href="/" class="button-link">
+                    Back to Resorts
+                </a>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- Saved Comparisons -->
+    <section class="card">
+        <h2>Saved Comparisons</h2>
+
+        {% if saved_comparisons %}
+
+            {% for comparison in saved_comparisons %}
+
+                <div class="saved-item">
+
+                    <p>
+                        <strong>
+                            {{ resorts[comparison.resort_a_id].name }}
+                            vs
+                            {{ resorts[comparison.resort_b_id].name }}
+                        </strong>
+                    </p>
+
+                    <p class="muted">
+                        Saved:
+                        {{ comparison.created_at }}
+                    </p>
+
+                    <form action="/compare" method="POST">
+
+                        <input type="hidden"
+                               name="resort_a"
+                               value="{{ comparison.resort_a_id }}">
+
+                        <input type="hidden"
+                               name="resort_b"
+                               value="{{ comparison.resort_b_id }}">
+
+                        <button type="submit">
+                            Open Comparison
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+            <p class="muted">
+                No saved comparisons yet.
+            </p>
+        {% endif %}
+
+    </section>
+
+</div>
+</body>
+</html>
